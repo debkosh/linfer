@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	lb "github.com/sudiptadeb/linfer-bench/bench"
-	"github.com/sudiptadeb/linfer/internal/linfer"
+	lb "github.com/debkosh/linfer-bench/bench"
+	"github.com/debkosh/linfer/internal/linfer"
 )
 
 // Options is what `linfer bench` was asked for: which backends, the tags

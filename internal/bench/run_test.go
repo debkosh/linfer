@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	lb "github.com/sudiptadeb/linfer-bench/bench"
-	"github.com/sudiptadeb/linfer/internal/linfer"
+	lb "github.com/debkosh/linfer-bench/bench"
+	"github.com/debkosh/linfer/internal/linfer"
 )
 
 // The test binary doubles as a fake OpenAI-compatible backend when

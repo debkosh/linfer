@@ -29,9 +29,9 @@ import (
 	"syscall"
 	"time"
 
-	lb "github.com/sudiptadeb/linfer-bench/bench"
-	"github.com/sudiptadeb/linfer/internal/bench"
-	"github.com/sudiptadeb/linfer/internal/linfer"
+	lb "github.com/debkosh/linfer-bench/bench"
+	"github.com/debkosh/linfer/internal/bench"
+	"github.com/debkosh/linfer/internal/linfer"
 )
 
 func main() {
