@@ -1,7 +1,7 @@
 # linfer
 
-[![test](https://github.com/sudiptadeb/linfer/actions/workflows/test.yml/badge.svg)](https://github.com/sudiptadeb/linfer/actions/workflows/test.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/sudiptadeb/linfer.svg)](https://pkg.go.dev/github.com/sudiptadeb/linfer)
+[![test](https://github.com/debkosh/linfer/actions/workflows/test.yml/badge.svg)](https://github.com/debkosh/linfer/actions/workflows/test.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/debkosh/linfer.svg)](https://pkg.go.dev/github.com/debkosh/linfer)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **The best local inference setup for your machine, without the hassle.**
@@ -185,7 +185,7 @@ the profile `serve` would use: load, warm up, measure, stop, wait for the
 exit so the memory is free, then the next. If a `linfer serve` daemon for
 this config is running it is paused over the control socket first and
 resumed at the end, also on Ctrl-C or an error. The measuring is done by
-[linfer-bench](https://github.com/sudiptadeb/linfer-bench), which linfer
+[linfer-bench](https://github.com/debkosh/linfer-bench), which linfer
 hands each backend's URL, model id and context limit; its three suites are:
 
 - **speed**: for each context size and concurrency level, a cold pass (one
