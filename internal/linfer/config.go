@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -341,10 +340,8 @@ func DefaultDir() string {
 }
 
 func xdg(env, fallback string) string {
-	if runtime.GOOS == "linux" || os.Getenv(env) != "" {
-		if v := os.Getenv(env); v != "" {
-			return v
-		}
+	if v := os.Getenv(env); v != "" {
+		return v
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
