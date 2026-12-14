@@ -206,7 +206,7 @@ func testSetup(t *testing.T) (linfer.Config, *linfer.Supervisor, *Runner, *bool,
 		return linfer.Plan{Backend: v.Backend, Slots: 2, Context: 4096, CacheRAMMB: 256, Weights: 100 * linfer.MiB}, cfg.GGUFPath(), nil
 	}
 	r.FreeMemory = func() uint64 { return 1 << 40 }
-	r.Start = func(ctx context.Context, v Variant, plan linfer.Plan) (*Running, error) {
+	r.Start = func(ctx context.Context, v Variant) (*Running, error) {
 		// Seen from the launch: the daemon must be paused by now.
 		if st, err := (linfer.Client{Socket: cfg.Paths().Socket}).Status(ctx); err == nil && st.Paused && st.PID == 0 {
 			pausedDuring = true
@@ -219,7 +219,7 @@ func testSetup(t *testing.T) (linfer.Config, *linfer.Supervisor, *Runner, *bool,
 		if err := p.WaitHealthy(ctx, 10*time.Second); err != nil {
 			return nil, err
 		}
-		return &Running{Plan: plan, RSS: p.RSS, Exited: p.Exited, Stop: func() { p.Stop(5 * time.Second) }}, nil
+		return &Running{RSS: p.RSS, Exited: p.Exited, Stop: func() { p.Stop(5 * time.Second) }}, nil
 	}
 	return cfg, s, r, &pausedDuring, &out
 }
@@ -286,7 +286,7 @@ func TestRunPausesDaemonAndReports(t *testing.T) {
 // daemon is still resumed.
 func TestRunResumesDaemonOnFailure(t *testing.T) {
 	_, s, r, _, _ := testSetup(t)
-	r.Start = func(context.Context, Variant, linfer.Plan) (*Running, error) {
+	r.Start = func(context.Context, Variant) (*Running, error) {
 		return nil, fmt.Errorf("the backend died loading")
 	}
 	res, err := r.Run(context.Background())
@@ -313,7 +313,7 @@ func TestRunLeavesPausedDaemonPaused(t *testing.T) {
 	if err := s.Pause(); err != nil {
 		t.Fatal(err)
 	}
-	r.Start = func(context.Context, Variant, linfer.Plan) (*Running, error) {
+	r.Start = func(context.Context, Variant) (*Running, error) {
 		return nil, fmt.Errorf("skip")
 	}
 	res, err := r.Run(context.Background())

@@ -71,7 +71,6 @@ func Variants(cfg linfer.Config, hw linfer.Hardware) []Variant {
 
 // Running is a launched backend as the runner sees it.
 type Running struct {
-	Plan   linfer.Plan
 	RSS    func() uint64
 	Exited func() (bool, string)
 	Stop   func()
@@ -90,7 +89,7 @@ type Runner struct {
 	// Plan sizes the variant: its plan and which weights it will load.
 	Plan func(v Variant) (linfer.Plan, string, error)
 	// Start launches it and waits until it answers.
-	Start func(ctx context.Context, v Variant, p linfer.Plan) (*Running, error)
+	Start func(ctx context.Context, v Variant) (*Running, error)
 	// Daemon is the serve daemon for this config, paused for the duration
 	// when it is running; nil means do not look.
 	Daemon *linfer.Client
@@ -118,7 +117,7 @@ func New(cfg linfer.Config, hw linfer.Hardware, opts Options, out io.Writer) *Ru
 		}
 		return plan, weights, err
 	}
-	r.Start = func(ctx context.Context, v Variant, plan linfer.Plan) (*Running, error) {
+	r.Start = func(ctx context.Context, v Variant) (*Running, error) {
 		c := v.config(cfg)
 		_, cmd, err := linfer.PlanFor(c, hw, v.Backend)
 		if err != nil {
@@ -132,7 +131,7 @@ func New(cfg linfer.Config, hw linfer.Hardware, opts Options, out io.Writer) *Ru
 			p.Stop(10 * time.Second)
 			return nil, err
 		}
-		return &Running{Plan: plan, RSS: p.RSS, Exited: p.Exited, Stop: func() { p.Stop(30 * time.Second) }}, nil
+		return &Running{RSS: p.RSS, Exited: p.Exited, Stop: func() { p.Stop(30 * time.Second) }}, nil
 	}
 	r.Daemon = &linfer.Client{Socket: cfg.Paths().Socket}
 	probe := linfer.SystemProbe()
@@ -320,7 +319,7 @@ func (r *Runner) runVariant(ctx context.Context, v Variant) lb.Row {
 	}
 	r.say("  loading %s (%s) …", weights, row.Info[0].Value)
 	t0 := time.Now()
-	run, err := r.Start(ctx, v, plan)
+	run, err := r.Start(ctx, v)
 	if err != nil {
 		row.Error = err.Error()
 		r.say("  %s", row.Error)
