@@ -133,6 +133,7 @@ Paths may start with `~`. An `hf://org/repo/file` reference is a GGUF file;
 | `linfer pause` | stop the backend and free its memory; the daemon stays up |
 | `linfer resume` | start it again |
 | `linfer switch llama\|mlx\|auto` | change backend for this daemon's lifetime and restart the child |
+| `linfer bench [flags]` | compare every backend this machine can run for the model, one at a time; see [Benchmark your machine](#benchmark-your-machine) |
 
 `-config FILE` before the command names another config. `serve` talks to
 `status`, `pause`, `resume` and `switch` over a unix socket under `dir`, so
