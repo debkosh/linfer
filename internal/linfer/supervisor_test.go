@@ -16,8 +16,7 @@ import (
 
 // The test binary doubles as the fake backend: run with LINFER_FAKE_BACKEND
 // set it serves /health on --port until SIGTERM, which is what the
-// supervisor sends. LINFER_FAKE_CRASH names a file whose presence makes it
-// exit 3 at once (consuming the file), to stage one crash.
+// supervisor sends.
 func TestMain(m *testing.M) {
 	if os.Getenv("LINFER_FAKE_BACKEND") == "1" {
 		fakeBackend()
@@ -31,12 +30,6 @@ func fakeBackend() {
 	for i, a := range os.Args {
 		if a == "--port" && i+1 < len(os.Args) {
 			port = os.Args[i+1]
-		}
-	}
-	if crash := os.Getenv("LINFER_FAKE_CRASH"); crash != "" {
-		if _, err := os.Stat(crash); err == nil {
-			os.Remove(crash)
-			os.Exit(3)
 		}
 	}
 	ln, err := net.Listen("tcp", "127.0.0.1:"+port)
@@ -64,8 +57,8 @@ func freePort(t *testing.T) string {
 }
 
 // fakeSupervisor runs the fake backend under a Supervisor with a short
-// backoff. crash is the staging file for fakeBackend.
-func fakeSupervisor(t *testing.T) (*Supervisor, string) {
+// backoff.
+func fakeSupervisor(t *testing.T) *Supervisor {
 	t.Helper()
 	dir := t.TempDir()
 	port := freePort(t)
@@ -73,18 +66,17 @@ func fakeSupervisor(t *testing.T) (*Supervisor, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	crash := filepath.Join(dir, "crash")
 	s := NewSupervisor(cfg, Hardware{OS: "test"}, slog.New(slog.NewTextHandler(os.Stderr, nil)))
 	s.Backoff = 50 * time.Millisecond
 	s.Prepare = func() (Plan, Command, error) {
 		return Plan{Backend: BackendLlama, Slots: 1, Context: 1024}, Command{
 			Path:   os.Args[0],
 			Args:   []string{"--port", port},
-			Env:    []string{"LINFER_FAKE_BACKEND=1", "LINFER_FAKE_CRASH=" + crash},
+			Env:    []string{"LINFER_FAKE_BACKEND=1"},
 			Health: "http://127.0.0.1:" + port + "/health",
 		}, nil
 	}
-	return s, crash
+	return s
 }
 
 // waitFor polls until cond holds, or fails the test after a while.
@@ -103,7 +95,7 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 // A backend that dies is restarted: the status shows a new pid, the
 // restart count and the exit reason, and health comes back.
 func TestSupervisorRestartsAfterCrash(t *testing.T) {
-	s, _ := fakeSupervisor(t)
+	s := fakeSupervisor(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go s.Run(ctx)
@@ -127,7 +119,7 @@ func TestSupervisorRestartsAfterCrash(t *testing.T) {
 // Pause stops the child and holds it stopped; resume brings it back. Neither
 // counts as a crash.
 func TestSupervisorPauseResume(t *testing.T) {
-	s, _ := fakeSupervisor(t)
+	s := fakeSupervisor(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go s.Run(ctx)
@@ -163,7 +155,7 @@ func TestSupervisorPauseResume(t *testing.T) {
 // A backend whose start fails keeps being retried (with the backoff) and
 // the reason is in the status, so a service started before setup waits.
 func TestSupervisorRetriesFailedPrepare(t *testing.T) {
-	s, _ := fakeSupervisor(t)
+	s := fakeSupervisor(t)
 	calls := 0
 	s.Prepare = func() (Plan, Command, error) {
 		calls++
@@ -181,7 +173,7 @@ func TestSupervisorRetriesFailedPrepare(t *testing.T) {
 // The control socket: the client's status, pause, resume and switch reach
 // the supervisor; a bad switch is refused with its reason.
 func TestControlSocket(t *testing.T) {
-	s, _ := fakeSupervisor(t)
+	s := fakeSupervisor(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go s.Run(ctx)
