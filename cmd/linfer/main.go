@@ -265,9 +265,7 @@ func runBench(ctx context.Context, cfg linfer.Config, args []string) error {
 	}
 	linfer.PrintHardware(os.Stdout, hw)
 	r := bench.New(cfg, hw, opts, os.Stdout)
-	if st, err := os.Stdout.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 && os.Getenv("NO_COLOR") == "" {
-		r.Color = true
-	}
+	r.Color = linfer.UseColor(os.Stdout)
 	_, err = r.Run(ctx)
 	return err
 }

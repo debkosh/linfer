@@ -5,11 +5,9 @@ import (
 	"os"
 )
 
-// painter colours doctor's and setup's report: only when the writer is a
+// UseColor says whether output to w is coloured: only when the writer is a
 // terminal and NO_COLOR is unset, so pipes and logs stay plain text.
-type painter bool
-
-func painterFor(w io.Writer) painter {
+func UseColor(w io.Writer) bool {
 	if os.Getenv("NO_COLOR") != "" {
 		return false
 	}
@@ -18,8 +16,13 @@ func painterFor(w io.Writer) painter {
 		return false
 	}
 	st, err := f.Stat()
-	return painter(err == nil && st.Mode()&os.ModeCharDevice != 0)
+	return err == nil && st.Mode()&os.ModeCharDevice != 0
 }
+
+// painter colours doctor's and setup's report where UseColor says so.
+type painter bool
+
+func painterFor(w io.Writer) painter { return painter(UseColor(w)) }
 
 func (p painter) wrap(code, s string) string {
 	if !p {
