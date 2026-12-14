@@ -33,7 +33,7 @@ type Report struct {
 
 // Doctor reports on the machine and the config without changing anything.
 func Doctor(cfg Config) Report {
-	hw, err := Detect(SystemProbe(), cfg.Dir, cfg.GPU, MLXPython(cfg))
+	hw, err := DetectFor(cfg)
 	r := Report{Hardware: hw, URL: cfg.URL(), ModelID: cfg.Model.ID}
 	if err != nil {
 		r.Problems = append(r.Problems, err.Error())
@@ -91,7 +91,7 @@ func (r *Report) inspect(cfg Config, hw Hardware) {
 // no-op when its result is already there, so re-running is cheap.
 func Setup(ctx context.Context, cfg Config, f *Fetcher, out io.Writer) (Report, error) {
 	say := func(format string, args ...any) { fmt.Fprintf(out, format+"\n", args...) }
-	hw, err := Detect(SystemProbe(), cfg.Dir, cfg.GPU, MLXPython(cfg))
+	hw, err := DetectFor(cfg)
 	r := Report{Hardware: hw, URL: cfg.URL(), ModelID: cfg.Model.ID}
 	if err != nil {
 		return r, err
@@ -144,7 +144,7 @@ func Setup(ctx context.Context, cfg Config, f *Fetcher, out io.Writer) (Report, 
 		}
 		// Now that mlx is importable, the Metal working set can be measured
 		// instead of estimated.
-		if hw2, err := Detect(SystemProbe(), cfg.Dir, cfg.GPU, MLXPython(cfg)); err == nil {
+		if hw2, err := DetectFor(cfg); err == nil {
 			hw = hw2
 			r.Hardware = hw
 		}

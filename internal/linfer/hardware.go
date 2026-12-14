@@ -118,6 +118,12 @@ func Detect(p Probe, dir, gpuOverride, mlxPython string) (Hardware, error) {
 	return h, nil
 }
 
+// DetectFor is Detect on this machine for cfg: free disk where its weights
+// go, its GPU override, and its oMLX's Python for the Metal working set.
+func DetectFor(cfg Config) (Hardware, error) {
+	return Detect(SystemProbe(), cfg.Dir, cfg.GPU, MLXPython(cfg))
+}
+
 // metalMemory is the Metal working set: measured through MLX when it can be,
 // else the iogpu.wired_limit_mb sysctl when an operator has set one, else an
 // estimate. 87% is what macOS gave a 256 GB M3 Ultra by default (222.7 GiB),

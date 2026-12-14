@@ -125,7 +125,7 @@ func run(cfgPath, cmd string, args []string) error {
 // serve runs the daemon: the supervisor, and the control socket beside it.
 func serve(ctx context.Context, cfg linfer.Config) error {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	hw, err := linfer.Detect(linfer.SystemProbe(), cfg.Dir, cfg.GPU, linfer.MLXPython(cfg))
+	hw, err := linfer.DetectFor(cfg)
 	if err != nil {
 		return err
 	}
@@ -259,7 +259,7 @@ func runBench(ctx context.Context, cfg linfer.Config, args []string) error {
 	if err := o.Validate(); err != nil {
 		return err
 	}
-	hw, err := linfer.Detect(linfer.SystemProbe(), cfg.Dir, cfg.GPU, linfer.MLXPython(cfg))
+	hw, err := linfer.DetectFor(cfg)
 	if err != nil {
 		return err
 	}
