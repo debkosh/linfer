@@ -108,6 +108,10 @@ model:
 # llama_bin: /usr/local/bin/llama-server
 # omlx_bin: ~/venv-omlx/bin/omlx
 # llama_release: b11429
+# omlx_repo: https://github.com/jundot/omlx.git   # the git repo setup installs oMLX from
+# omlx_ref: 70791316e7        # the commit or tag of it to install
+# python: /usr/local/bin/python3.12   # for oMLX's venv, 3.11 to 3.13; empty looks on PATH, then asks uv
+# omlx_custom_kernels: true   # build oMLX's native Metal kernels; needs the Metal toolchain
 # gpu: cuda                   # Linux override: cuda | rocm | vulkan | cpu
 # dir: /big-disk/linfer       # weights, binaries, state and the control socket; default ~/.local/share/linfer
 # keep_free_gb: 200           # a download must leave this much disk free
