@@ -24,7 +24,7 @@ import (
 // Options is what `linfer bench` was asked for: which backends, the tags
 // for the run, where the report goes, and linfer-bench's own options.
 type Options struct {
-	Backends []string // variant names, or "all"
+	Backends []string // variant names; empty means every one
 	Tags     []string
 	Out      string
 	// Store is the linfer-bench results store; NoStore skips it.
@@ -155,9 +155,6 @@ func Machine(hw linfer.Hardware) lb.Machine {
 // Run does the whole comparison and writes the report.
 func (r *Runner) Run(ctx context.Context) (lb.Results, error) {
 	r.Opts.Bench.Defaults()
-	if len(r.Opts.Backends) == 0 {
-		r.Opts.Backends = []string{"all"}
-	}
 	res := lb.Results{Schema: lb.SchemaVersion, Tool: "linfer bench (linfer-bench " + lb.Version + ")", Started: time.Now(),
 		Title: r.Cfg.Model.ID, Machine: Machine(r.HW), Options: r.Opts.Bench, Tags: r.Opts.Tags}
 	res.ID = lb.NewID(res.Started, res.Title)
@@ -238,7 +235,7 @@ func (r *Runner) variants() ([]Variant, error) {
 	if len(all) == 0 {
 		return nil, errors.New("no backend can run this model here: run `linfer doctor`")
 	}
-	if len(r.Opts.Backends) == 1 && r.Opts.Backends[0] == "all" {
+	if len(r.Opts.Backends) == 0 {
 		return all, nil
 	}
 	var out []Variant
