@@ -26,7 +26,6 @@ type Supervisor struct {
 	Backoff time.Duration
 
 	mu       sync.Mutex
-	backend  string // what Choose picked, for Status
 	plan     Plan
 	cmd      *exec.Cmd
 	started  time.Time
@@ -119,7 +118,7 @@ func (s *Supervisor) start(plan Plan, cmd Command) (<-chan error, error) {
 		return nil, err
 	}
 	s.mu.Lock()
-	s.cmd, s.plan, s.backend = p.cmd, plan, plan.Backend
+	s.cmd, s.plan = p.cmd, plan
 	s.started, s.healthy, s.rss, s.stopping = time.Now(), false, 0, false
 	s.mu.Unlock()
 	s.log.Info("backend started", "backend", plan.Backend, "pid", p.PID(), "cmd", cmd.Path, "args", strings.Join(cmd.Args, " "))
@@ -246,7 +245,7 @@ func (s *Supervisor) Status() Status {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := Status{
-		Backend:   s.backend,
+		Backend:   s.plan.Backend,
 		URL:       s.cfg.URL(),
 		Model:     s.cfg.Model.ID,
 		Healthy:   s.healthy,
