@@ -24,7 +24,8 @@ const (
 // Hardware is what Detect found. GPUMem is the memory the backend can put
 // weights and cache in: Metal's recommended working set on Apple Silicon
 // (unified memory, so it is most of the RAM), the card's VRAM on CUDA and
-// ROCm, zero when unknown. Budget turns it into a number to size against.
+// ROCm, the first memory heap vulkaninfo lists on Vulkan, zero when
+// unknown. Budget turns it into a number to size against.
 type Hardware struct {
 	OS, Arch string
 	Chip     string
@@ -42,7 +43,8 @@ type Hardware struct {
 }
 
 // Budget is the memory sizing works within: the GPU's, or 80% of RAM when
-// nothing better is known (CPU and Vulkan builds).
+// nothing better is known (a CPU build, or a card whose memory was not
+// found, such as a Vulkan one when vulkaninfo gives no heap size).
 func (h Hardware) Budget() uint64 {
 	if h.GPUMem > 0 {
 		return h.GPUMem

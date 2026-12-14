@@ -148,7 +148,8 @@ llama.cpp. `doctor` prints the reason.
 **Budget.** On Apple Silicon the budget is the Metal working set (measured
 through MLX, else the `iogpu.wired_limit_mb` sysctl, else an estimate of 87%
 of RAM, which is what macOS gave a 256 GB machine); on CUDA and ROCm it is
-the card's VRAM; otherwise 80% of RAM. Weights that do not fit in the budget
+the card's VRAM; on Vulkan the first memory heap `vulkaninfo` lists, when
+it lists one; otherwise 80% of RAM. Weights that do not fit in the budget
 less a 4 GiB reserve are refused before anything is downloaded.
 
 **llama.cpp.** From the headroom (budget − weights − reserve): the prompt
