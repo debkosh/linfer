@@ -106,6 +106,11 @@ llama-server \
   minutes before the first word, so agent workloads with growing context
   feel this more than decode speed.
 - **Keep the machines awake.** `caffeinate -ims` under the supervisor.
+- **Keep other big models off both machines.** Each side holds its share
+  of the weights for good (140 GB on the helper here). When Ollama on the
+  helper loaded a 136 GB model for another user, the Mac swapped to 98% and
+  the split model slowed down. A second, faster model belongs on a third
+  machine.
 - **Stop a runtime gently** before deleting it, one machine at a time, and
   check each is still reachable before moving on.
 
