@@ -251,6 +251,14 @@ client-side number:
 Variants are rows: a backend with a twist (a speculative decoder, another
 quantisation) can be added as another `Variant` without touching the suites.
 
+## Bigger than one machine
+
+linfer serves one machine today. For a model that needs two, see
+[docs/two-machines.md](docs/two-machines.md): llama.cpp RPC across two Macs
+over Thunderbolt, measured against exo (Pipeline and RDMA Tensor), the
+gotchas, and the GLM-5.3 reasoning settings that took agent tasks from
+timing out to faster than a q8 model on one machine.
+
 ## Where the defaults come from
 
 The sizing constants come from one reference machine, a 256 GB Apple
