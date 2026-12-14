@@ -297,7 +297,7 @@ func (f *Fetcher) HFFetchRepo(ctx context.Context, repo string, files []HFFile, 
 var ErrNoSpace = errors.New("not enough disk")
 
 // CheckSpace refuses a download that would leave less than keepFree on the
-// disk. Weights are big and a full disk takes the database down with it.
+// disk. Weights are big, and a full disk takes down whatever else is on it.
 func CheckSpace(h Hardware, need int64, keepFreeGB int) error {
 	keep := uint64(keepFreeGB) * GiB
 	if uint64(need)+keep > h.DiskFree {
