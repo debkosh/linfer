@@ -32,9 +32,10 @@ func PlanFor(cfg Config, hw Hardware, backend string) (Plan, Command, error) {
 	return plan, CommandFor(cfg, plan), nil
 }
 
-// Process is one launched backend, outside the supervisor: bench starts
-// each backend, waits for it, runs its suites and stops it, and wants the
-// exit to be final before the next one loads.
+// Process is one launched backend. The supervisor launches its child as
+// one and watches it itself; bench starts each backend, waits for it, runs
+// its suites and stops it, and wants the exit to be final before the next
+// one loads.
 type Process struct {
 	Command Command
 	cmd     *exec.Cmd

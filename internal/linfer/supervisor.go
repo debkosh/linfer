@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -115,28 +114,16 @@ func (s *Supervisor) Run(ctx context.Context) error {
 
 // start launches the child with its output appended to the backend log.
 func (s *Supervisor) start(plan Plan, cmd Command) (<-chan error, error) {
-	logf, err := os.OpenFile(s.cfg.Paths().Log, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	p, err := Start(cmd, s.cfg.Paths().Log)
 	if err != nil {
 		return nil, err
 	}
-	c := exec.Command(cmd.Path, cmd.Args...)
-	c.Stdout, c.Stderr = logf, logf
-	c.Env = append(os.Environ(), cmd.Env...)
-	if err := c.Start(); err != nil {
-		logf.Close()
-		return nil, fmt.Errorf("start %s: %w", cmd.Path, err)
-	}
 	s.mu.Lock()
-	s.cmd, s.plan, s.backend = c, plan, plan.Backend
+	s.cmd, s.plan, s.backend = p.cmd, plan, plan.Backend
 	s.started, s.healthy, s.rss, s.stopping = time.Now(), false, 0, false
 	s.mu.Unlock()
-	s.log.Info("backend started", "backend", plan.Backend, "pid", c.Process.Pid, "cmd", cmd.Path, "args", strings.Join(cmd.Args, " "))
-	exited := make(chan error, 1)
-	go func() {
-		exited <- c.Wait()
-		logf.Close()
-	}()
-	return exited, nil
+	s.log.Info("backend started", "backend", plan.Backend, "pid", p.PID(), "cmd", cmd.Path, "args", strings.Join(cmd.Args, " "))
+	return p.done, nil
 }
 
 // watch health-checks and logs memory until the child exits, or until a
