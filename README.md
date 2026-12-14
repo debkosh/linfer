@@ -56,7 +56,8 @@ mind with one command.
 
 ## Quick start
 
-Build (Go 1.22 or later):
+Build (Go 1.22 or later; on macOS 1.23 or later, because current macOS
+does not start the binary Go 1.22 builds):
 
 ```sh
 go build -o linfer ./cmd/linfer
