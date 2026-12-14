@@ -39,7 +39,6 @@ type Process struct {
 	Command Command
 	cmd     *exec.Cmd
 	done    chan error
-	logf    *os.File
 }
 
 // Start launches cmd with its output appended to logPath.
@@ -55,7 +54,7 @@ func Start(cmd Command, logPath string) (*Process, error) {
 		logf.Close()
 		return nil, fmt.Errorf("start %s: %w", cmd.Path, err)
 	}
-	p := &Process{Command: cmd, cmd: c, done: make(chan error, 1), logf: logf}
+	p := &Process{Command: cmd, cmd: c, done: make(chan error, 1)}
 	go func() {
 		p.done <- c.Wait()
 		logf.Close()
